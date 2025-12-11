@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Where In The World? - Home Link Added</title>
+    <style>
+        /* --- CSS Styling --- */
+        :root {
+            /* Warm Neutral Palette */
+            --color-primary: #8a7c64; /* Muted Brown/Taupe */
+            --color-secondary: #f4e3c9; /* Light Cream/Beige */
+            --color-background: #ffffff;
+            --color-text: #3c3c3c; /* Dark Grey/Almost Black */
+            --color-success: #609b77; /* Soft Green */
+            --color-error: #c44e4e; /* Soft Red */
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            /* background-color: var(--color-secondary); */
+            background-image: url('https://media.istockphoto.com/id/2152087659/vector/seamless-passport-travel-stamps-background-vector-illustration.jpg?s=612x612&w=0&k=20&c=pYLszDkc6O5wn8lekazPKA1b05oRD-p-LSfyd8_RCsM=');
+            color: var(--color-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            position: relative; /* Needed for absolute positioning of home link */
+        }
+
+        /* --- New Home Link Styling --- */
+        .home-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.1em;
+            color: var(--color-primary);
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            font-weight: bold;
+        }
+
+        .home-link:hover {
+            background-color: #e6d3b4; /* Light highlight on hover */
+            color: #6a5e4c;
+        }
+        /* --- End Home Link Styling --- */
+
+        .container {
+            background-color: var(--color-background);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--color-primary);
+            margin-top: 0;
+            font-size: 2.5em;
+        }
+
+        .score-display {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: var(--color-text);
+        }
+
+        .hint-display-area {
+            min-height: 200px;
+            background-color: #fcfcfc;
+            border: 1px solid var(--color-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .hint-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-left: 4px solid var(--color-primary);
+            background-color: #fff9f0;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            font-style: italic;
+        }
+        
+        .hint-item.visible {
+            opacity: 1;
+        }
+        
+        /* Style for the description block */
+        .description-box {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed var(--color-primary);
+            background-color: var(--color-secondary);
+            text-align: left;
+            font-size: 0.95em;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            width: 80%;
+            max-width: 300px;
+            border: 2px solid var(--color-primary);
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: 'Georgia', serif;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            font-family: 'Georgia', serif;
+            background-color: var(--color-primary);
+            color: var(--color-background);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #6a5e4c;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #bfae94;
+            cursor: not-allowed;
+        }
+
+        .hint-button {
+            background-color: var(--color-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-primary);
+        }
+
+        .hint-button:hover:not(:disabled) {
+            background-color: #e6d3b4;
+        }
+
+        #message {
+            margin: 20px 0;
+            font-weight: bold;
+            min-height: 25px;
+        }
+
+        .success {
+            color: var(--color-success);
+        }
+
+        .error {
+            color: var(--color-error);
+        }
+
+        /* --- Confetti Animation --- */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+
+        /* --- Round End & Game Over Styling --- */
+        .round-end-controls, .game-over-controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .round-end-info {
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: var(--color-primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="home-link">home</a>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        <h1>Where In The World?</h1>
+        <p class="score-display">Round: <span id="round-number">0</span> / 3 | Current Score: <span id="current-score">0</span> | Total Score: <span id="total-score">0</span></p>
+
+        <div id="game-area">
+            <h3>Current Clues:</h3>
+            <div class="hint-display-area" id="hint-display-area">
+                </div>
+
+            <div id="message"></div>
+
+            <div class="controls">
+                <input type="text" id="guess-input" placeholder="Enter your guess (e.g., Paris)">
+                <button id="guess-button">Submit Guess</button>
+                <button id="hint-button" class="hint-button">Get Next Clue (-15 Points, Max 4 Clues)</button>
+            </div>
+        </div>
+
+        <div id="round-end-area" style="display: none;">
+            <p class="round-end-info" id="round-end-message"></p>
+            <div id="description-area" class="description-box" style="display: none;"></div>
+            <div class="round-end-controls">
+                <button id="continue-button">Continue to Next Round</button>
+                <button id="quit-button">Quit Game</button>
+            </div>
+        </div>
+
+        <div id="game-over-area" style="display: none;">
+            <h2>Game Over! <span id="game-over-emoji">🎉</span></h2>
+            <p style="font-size: 1.5em; font-weight: bold;">Your Final Score: <span id="final-score">0</span> points!</p>
+            <div class="game-over-controls">
+                <button id="play-again-button">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Confetti & Utility Functions ---
+
+        // Levenshtein Distance (for fuzzy matching)
+        function getLevenshteinDistance(a, b) {
+            if (a.length === 0) return b.length;
+            if (b.length === 0) return a.length;
+
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 1; j <= a.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    const cost = (a[j - 1] === b[i - 1]) ? 0 : 1;
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j] + 1,      // deletion
+                        matrix[i][j - 1] + 1,      // insertion
+                        matrix[i - 1][j - 1] + cost // substitution
+                    );
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        // --- Confetti Setup ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confetti = [];
+        const CONFETTI_COUNT = 100; 
+        const COLORS = ['#ff69b4', '#1e90ff', '#8a2be2', '#ffffff']; 
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createConfetti() {
+            confetti = [];
+            for (let i = 0; i < CONFETTI_COUNT; i++) {
+                confetti.push({
+                    x: Math.random() * canvas.width, 
+                    y: Math.random() * -canvas.height, 
+                    r: 2 + Math.random() * 2, 
+                    d: Math.random() * CONFETTI_COUNT, 
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    tilt: Math.floor(Math.random() * 360), 
+                    tiltAngleIncrement: Math.random() * 0.1 + 0.05,
+                    tiltAngle: 0
+                });
+            }
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let animation_interval = 2; 
+
+            for (let i = 0; i < confetti.length; i++) {
+                let piece = confetti[i];
+                piece.tiltAngle += piece.tiltAngleIncrement;
+                piece.y += (Math.cos(piece.d) + 3 + piece.r / 2) * animation_interval;
+                piece.x += Math.sin(piece.tiltAngle) * 2;
+
+                if (piece.y > canvas.height) {
+                    piece.y = -20;
+                    piece.x = Math.random() * canvas.width;
+                }
+                
+                ctx.beginPath();
+                ctx.fillStyle = piece.color;
+                ctx.arc(piece.x, piece.y, piece.r, 0, Math.PI * 2, false);
+                ctx.fill();
+            }
+        }
+
+        let animationFrameId;
+        function animateConfetti() {
+            drawConfetti();
+            animationFrameId = requestAnimationFrame(animateConfetti);
+        }
+
+        function startConfetti() {
+            canvas.style.display = 'block';
+            resizeCanvas();
+            createConfetti();
+            animateConfetti();
+            setTimeout(stopConfetti, 5000);
+        }
+
+        function stopConfetti() {
+            cancelAnimationFrame(animationFrameId);
+            canvas.style.display = 'none';
+        }
+
+        // --- Game Data Bank (30 Locations with Descriptions) ---
+        const ALL_LOCATIONS_BANK = [
+            {
+                name: "Eiffel Tower",
+                hints: ["Clue 1: Massive wrought iron lattice structure in Western Europe.", "Clue 2: Built for the 1889 World's Fair.", "Clue 3: Located on the Champ de Mars.", "Clue 4: Found in Paris, France."],
+                description: "The Eiffel Tower is a global cultural icon of France and one of the most recognizable structures in the world. It was originally criticized by some of France's leading artists and intellectuals but has since become a beloved symbol of Parisian romance and architectural innovation."
+            },
+            {
+                name: "Great Wall of China",
+                hints: ["Clue 1: A series of fortifications generally built along an East-to-West line.", "Clue 2: Contrary to myth, not easily visible from outer space without aid.", "Clue 3: Construction primarily started under the Ming Dynasty.", "Clue 4: Spans thousands of miles across Northern China."],
+                description: "More than just a single wall, the Great Wall of China is a system of fortifications built to protect the Chinese states and empires against raids and invasions. It is the longest man-made structure in the world, stretching over 13,000 miles in total."
+            },
+            {
+                name: "Pyramids of Giza",
+                hints: ["Clue 1: Oldest of the Seven Wonders of the Ancient World still remaining.", "Clue 2: Built as a tomb for Pharaoh Khufu.", "Clue 3: Located near the Great Sphinx.", "Clue 4: Found on the Giza Plateau, Egypt."],
+                description: "The Pyramids of Giza are ancient masonry structures located near Cairo. The Great Pyramid of Giza was the tallest man-made structure in the world for more than 3,800 years. They served as monumental tombs for powerful pharaohs."
+            },
+            {
+                name: "Statue of Liberty",
+                hints: ["Clue 1: A massive neoclassical sculpture on a small island.", "Clue 2: A gift from the people of France to the people of the United States.", "Clue 3: Designed by Frédéric Auguste Bartholdi.", "Clue 4: Located on Liberty Island in New York Harbor."],
+                description: "Officially titled 'Liberty Enlightening the World,' this iconic copper statue is a symbol of freedom and democracy, welcoming immigrants arriving by sea to the United States. She holds a torch and a tablet inscribed with the date of the U.S. Declaration of Independence."
+            },
+            {
+                name: "Taj Mahal",
+                hints: ["Clue 1: An ivory-white marble mausoleum on the south bank of a river.", "Clue 2: Commissioned in 1632 by the Mughal emperor Shah Jahan.", "Clue 3: Named a UNESCO World Heritage Site in 1983.", "Clue 4: Located in Agra, India."],
+                description: "The Taj Mahal is widely recognized as 'the jewel of Muslim art in India.' It was commissioned by Shah Jahan to house the tomb of his favorite wife, Mumtaz Mahal. It is regarded as the finest example of Mughal architecture, combining Persian, Indian, and Islamic styles."
+            },
+            {
+                name: "Colosseum",
+                hints: ["Clue 1: An elliptical amphitheatre in the center of a capital city.", "Clue 2: Construction started under the emperor Vespasian in 72 AD.", "Clue 3: It could hold an estimated 50,000 to 80,000 spectators.", "Clue 4: Found in Rome, Italy."],
+                description: "The Colosseum, or Flavian Amphitheatre, is the largest ancient amphitheater ever built. It was used for gladiatorial contests, public spectacles, animal hunts, and mock sea battles. Despite being damaged by earthquakes, it remains an iconic symbol of Imperial Rome."
+            },
+            {
+                name: "Machu Picchu",
+                hints: ["Clue 1: A 15th-century Inca citadel situated on a mountain ridge.", "Clue 2: Often called the 'Lost City of the Incas'.", "Clue 3: Located 7,970 feet above sea level.", "Clue 4: Found in the Cusco Region, Peru."],
+                description: "This stunning Incan citadel was built in the classical Inca style, with polished dry-stone walls. It was abandoned a century after the Spanish conquest. It is a testament to the ingenuity and architectural mastery of the Inca Empire."
+            },
+            {
+                name: "Big Ben",
+                hints: ["Clue 1: The nickname for the Great Bell of the clock at the north end of the Palace of Westminster.", "Clue 2: The tower itself was renamed Elizabeth Tower in 2012.", "Clue 3: It overlooks the River Thames.", "Clue 4: Located in London, England."],
+                description: "Big Ben is the informal name for the great bell within the clock tower at the British Houses of Parliament. It is one of the most prominent symbols of the United Kingdom and parliamentary democracy, known for its accuracy and loud chimes."
+            },
+            {
+                name: "Sydney Opera House",
+                hints: ["Clue 1: A multi-venue performing arts centre with distinctive shell-like roofs.", "Clue 2: Designed by Danish architect Jørn Utzon.", "Clue 3: It sits on Bennelong Point.", "Clue 4: Found in Sydney, Australia."],
+                description: "Recognized as one of the world's most distinctive and famous buildings, this performing arts center is noted for its Expressionist architecture, defined by massive, precast concrete 'shells'. It hosts over 1,500 performances annually."
+            },
+            {
+                name: "Petra",
+                hints: ["Clue 1: A famous archaeological site known for its rock-cut architecture.", "Clue 2: Known as the 'Rose City' due to the color of the stone.", "Clue 3: Located in a deep, narrow canyon called the Siq.", "Clue 4: Found in Jordan."],
+                description: "Petra is a historic and archaeological city renowned for its elaborate tombs and temples carved into pink sandstone cliffs. It was the capital of the Nabataean kingdom and an important hub on the ancient silk road connecting the East and West."
+            },
+            {
+                name: "Christ the Redeemer",
+                hints: ["Clue 1: An Art Deco statue of Jesus Christ.", "Clue 2: Made of reinforced concrete and soapstone.", "Clue 3: It stands 98 feet tall on the peak of a 2,320-foot mountain.", "Clue 4: Overlooks Rio de Janeiro, Brazil."],
+                description: "This massive Art Deco statue is a global symbol of Christianity and a cultural icon of both Rio de Janeiro and Brazil. It is located at the summit of Mount Corcovado, offering panoramic views of the city below."
+            },
+            {
+                name: "Acropolis of Athens",
+                hints: ["Clue 1: An ancient citadel located on a rocky outcrop above a city.", "Clue 2: Home to the Parthenon temple.", "Clue 3: Dedicated to the goddess Athena.", "Clue 4: Located in Athens, Greece."],
+                description: "The Acropolis is an ancient fortress set on a high plateau. It contains the remains of several ancient buildings of great architectural and historical significance, the most famous of which is the Parthenon. It symbolizes classical civilization and the birthplace of democracy."
+            },
+            {
+                name: "The Louvre",
+                hints: ["Clue 1: The world's largest art museum and a historic monument.", "Clue 2: Home to Leonardo da Vinci's Mona Lisa.", "Clue 3: Its main entrance is marked by a large glass pyramid.", "Clue 4: Located in Paris, France."],
+                description: "The Louvre Museum is a central landmark in Paris, housed in the Louvre Palace. It is the most visited art museum in the world, holding over 380,000 objects and displaying over 35,000 works of art spanning from prehistory to the 21st century."
+            },
+            {
+                name: "Golden Gate Bridge",
+                hints: ["Clue 1: A suspension bridge spanning the mile-wide strait connecting the Pacific Ocean to San Francisco Bay.", "Clue 2: Painted a distinctive color known as 'international orange'.", "Clue 3: It was, for 27 years, the longest and tallest suspension bridge in the world.", "Clue 4: Located in San Francisco, USA."],
+                description: "An American icon, this suspension bridge is renowned for its beautiful design and distinctive color. It connects the city of San Francisco to Marin County. It is one of the most photographed bridges in the world."
+            },
+            {
+                name: "Chichen Itza",
+                hints: ["Clue 1: A large pre-Columbian city built by the Maya people.", "Clue 2: Features the main structure, the Temple of Kukulcan (El Castillo).", "Clue 3: Known for the serpent shadow visible during the equinoxes.", "Clue 4: Located on the Yucatán Peninsula, Mexico."],
+                description: "Chichen Itza was a major focus point in the northern Maya lowlands from the Late Classic through the terminal Classic period. The site contains structures like the step-pyramid El Castillo, which is known for its astronomical significance."
+            },
+            {
+                name: "Mount Everest",
+                hints: ["Clue 1: Earth's highest mountain above sea level.", "Clue 2: Its height is $8,848.86\text{ meters}$.", "Clue 3: Known locally as Sagarmatha and Chomolungma.", "Clue 4: Straddles the border between Nepal and Tibet."],
+                description: "The highest point on Earth, Mount Everest is part of the Himalayas. Its extreme altitude and cold temperatures make climbing a difficult and dangerous feat, symbolizing the ultimate challenge for mountaineers worldwide."
+            },
+            {
+                name: "Grand Canyon",
+                hints: ["Clue 1: A steep-sided canyon carved by the Colorado River.", "Clue 2: Measures 277 miles long, up to 18 miles wide, and over a mile deep.", "Clue 3: Recognized as one of the Seven Natural Wonders of the World.", "Clue 4: Located entirely within the state of Arizona, USA."],
+                description: "This immense geological formation showcases layers of rock that reveal millions of years of Earth's history. It was carved by the powerful erosion of the Colorado River over millions of years, attracting millions of visitors each year."
+            },
+            {
+                name: "St. Peter's Basilica",
+                hints: ["Clue 1: An Italian Renaissance church known for its massive dome.", "Clue 2: Traditionally considered the burial site of its namesake Apostle.", "Clue 3: Located within a walled enclave of Rome.", "Clue 4: The largest church in Vatican City."],
+                description: "St. Peter's Basilica is one of the largest and most important religious buildings in the world. It is a masterpiece of Renaissance architecture, designed in part by Michelangelo, and serves as a major pilgrimage site."
+            },
+            {
+                name: "Angkor Wat",
+                hints: ["Clue 1: A temple complex and the largest religious monument in the world by land area.", "Clue 2: Built by the Khmer King Suryavarman II in the first half of the 12th century.", "Clue 3: It appears on the nation's flag.", "Clue 4: Located near Siem Reap, Cambodia."],
+                description: "Originally constructed as a Hindu temple dedicated to the god Vishnu, it was gradually transformed into a Buddhist temple towards the end of the 12th century. Its massive scale and detailed bas-reliefs make it a key architectural treasure of Southeast Asia."
+            },
+            {
+                name: "Stonehenge",
+                hints: ["Clue 1: A prehistoric monument composed of a ring of standing stones.", "Clue 2: Construction is estimated to have taken place between 3000 BC and 2000 BC.", "Clue 3: The site is protected as a World Heritage Site.", "Clue 4: Located in Wiltshire, England."],
+                description: "Stonehenge is one of the world's most famous prehistoric monuments. It consists of massive sarsen stones and smaller 'bluestones' arranged in a unique configuration. Its purpose remains a subject of intense debate, likely serving as a burial ground and celestial observatory."
+            },
+            {
+                name: "The Kremlin",
+                hints: ["Clue 1: A fortified complex at the heart of a capital city.", "Clue 2: It is the official residence of the President of Russia.", "Clue 3: Located adjacent to Red Square.", "Clue 4: Found in Moscow, Russia."],
+                description: "The Kremlin is a historic fortified complex that includes five palaces, four cathedrals, and the enclosing Kremlin Wall with its towers. It serves as the official seat of power for the Russian government, symbolizing the political history of the nation."
+            },
+            {
+                name: "Hagia Sophia",
+                hints: ["Clue 1: Originally built as a Christian cathedral, later a mosque, and currently a mosque again.", "Clue 2: Known for its massive dome and Byzantine architecture.", "Clue 3: Its name means 'Holy Wisdom'.", "Clue 4: Located in Istanbul, Turkey."],
+                description: "A former church and mosque, Hagia Sophia is celebrated for its huge dome. It served as the largest Christian church for nearly a thousand years and represents a pivotal blending of Byzantine and Ottoman architecture."
+            },
+            {
+                name: "Blarney Castle",
+                hints: ["Clue 1: A medieval stronghold famous for a stone located at its battlement.", "Clue 2: Kissing the famous stone is said to give one the 'gift of the gab'.", "Clue 3: The castle dates from before 1200 AD.", "Clue 4: Located near Cork, Ireland."],
+                description: "This medieval fortress attracts visitors from around the world who queue up to kiss the famous Blarney Stone, which is believed to grant the user eloquence or the ability to flatter with ease. The current structure dates from 1446."
+            },
+            {
+                name: "Burj Khalifa",
+                hints: ["Clue 1: The tallest structure and building in the world since its completion in 2010.", "Clue 2: Stands $829.8\text{ meters}$ tall.", "Clue 3: Named after the former President of the UAE.", "Clue 4: Located in Dubai, UAE."],
+                description: "This skyscraper is the world's current tallest building, towering over the desert city. It was designed to be the centerpiece of a large-scale, mixed-use development, symbolizing Dubai's rapid growth and innovation."
+            },
+            {
+                name: "Palace of Versailles",
+                hints: ["Clue 1: A royal residence built by Louis XIV.", "Clue 2: Famous for its Hall of Mirrors.", "Clue 3: Located southwest of the capital city.", "Clue 4: Found near Paris, France."],
+                description: "Once the principal royal residence of France, this palace is famous for its extravagance, including the stunning Hall of Mirrors and vast, meticulously manicured gardens. It is one of the most visited historical sites in the world."
+            },
+            {
+                name: "Niagara Falls",
+                hints: ["Clue 1: A group of three waterfalls at the southern end of a large gorge.", "Clue 2: The largest section is known as Horseshoe Falls.", "Clue 3: Separates the two countries' cities named after the falls.", "Clue 4: Located on the border of the USA and Canada."],
+                description: "Niagara Falls is the collective name for three waterfalls that straddle the border between the United States and Canada. Known for their sheer volume and beauty, they are a vital source of hydroelectric power and a huge tourist attraction."
+            },
+            {
+                name: "The Hermitage Museum",
+                hints: ["Clue 1: One of the largest art museums in the world, housed in a complex of six historic buildings.", "Clue 2: The main building is the Winter Palace.", "Clue 3: Located on the Palace Embankment of the Neva River.", "Clue 4: Found in Saint Petersburg, Russia."],
+                description: "Founded in 1764 by Empress Catherine the Great, this museum holds a vast collection of Western European art, spanning from ancient Greek sculpture to the works of masters like Leonardo da Vinci and Rembrandt. It is a stunning display of wealth and culture."
+            },
+            {
+                name: "Timbuktu",
+                hints: ["Clue 1: Historically famous as an intellectual and spiritual center.", "Clue 2: Its name is often used as a metaphor for a distant or remote place.", "Clue 3: Sits on the southern edge of the Sahara Desert.", "Clue 4: Located in Mali, West Africa."],
+                description: "Timbuktu was historically known for its great wealth derived from its role as a key trading post on the trans-Saharan route. It was a center of Islamic learning and contained numerous valuable ancient manuscripts, making it a cultural treasure."
+            },
+            {
+                name: "Mount Fuji",
+                hints: ["Clue 1: The highest mountain in its country, often depicted in art.", "Clue 2: An active volcano that last erupted in 1707–1708.", "Clue 3: One of the country's three sacred mountains.", "Clue 4: Located on Honshu Island, Japan."],
+                description: "Mount Fuji is a perfectly symmetrical volcanic cone and a sacred symbol. It is often represented in Japanese art and is a major pilgrimage site. It stands alone, making it an instantly recognizable and majestic landmark."
+            },
+            {
+                name: "Yellowstone National Park",
+                hints: ["Clue 1: Primarily famous for its wildlife and geothermal features, especially one geyser.", "Clue 2: The world's first national park.", "Clue 3: Most of the park sits atop an ancient supervolcano.", "Clue 4: Located mostly in the state of Wyoming, USA."],
+                description: "Established in 1872, Yellowstone is famous for its large collection of hot springs, mudpots, and geysers, including the iconic Old Faithful. It is a habitat for diverse wildlife, including grizzly bears, wolves, and bison."
+            }
+        ];
+
+
+        let gameState = {
+            totalScore: 0,
+            round: 0,
+            currentRoundScore: 0,
+            hintsUsed: 0,
+            currentLocation: null,
+            availableLocations: [...ALL_LOCATIONS_BANK]
+        };
+
+        // --- DOM Elements ---
+        const $ = id => document.getElementById(id);
+        const roundNumberEl = $('round-number');
+        const currentScoreEl = $('current-score');
+        const totalScoreEl = $('total-score');
+        const hintDisplayAreaEl = $('hint-display-area'); 
+        const guessInputEl = $('guess-input');
+        const guessButtonEl = $('guess-button');
+        const hintButtonEl = $('hint-button');
+        const messageEl = $('message');
+        const gameAreaEl = $('game-area');
+        const roundEndAreaEl = $('round-end-area');
+        const roundEndMessageEl = $('round-end-message');
+        const gameOverAreaEl = $('game-over-area');
+        const finalScoreEl = $('final-score');
+        const continueButtonEl = $('continue-button');
+        const quitButtonEl = $('quit-button');
+        const playAgainButtonEl = $('play-again-button');
+        const descriptionAreaEl = $('description-area');
+        const gameOverEmojiEl = $('game-over-emoji');
+
+
+        // --- Game Functions ---
+
+        function updateScoreDisplay() {
+            roundNumberEl.textContent = gameState.round;
+            currentScoreEl.textContent = gameState.currentRoundScore;
+            totalScoreEl.textContent = gameState.totalScore;
+        }
+
+        function startRound() {
+            if (gameState.availableLocations.length === 0) {
+                 gameState.availableLocations = [...ALL_LOCATIONS_BANK];
+            }
+
+            if (gameState.round >= 3) {
+                endGame(true); // End game normally (with confetti) after 3 rounds
+                return;
+            }
+
+            gameState.round++;
+            gameState.currentRoundScore = 100;
+            gameState.hintsUsed = 0;
+            
+            const randomIndex = Math.floor(Math.random() * gameState.availableLocations.length);
+            gameState.currentLocation = gameState.availableLocations.splice(randomIndex, 1)[0]; 
+
+            // Reset UI
+            hintDisplayAreaEl.innerHTML = '';
+            guessInputEl.value = '';
+            messageEl.textContent = '';
+            guessButtonEl.disabled = false;
+            hintButtonEl.disabled = false;
+            hintButtonEl.textContent = "Get Next Clue (-15 Points, Max 4 Clues)";
+            gameAreaEl.style.display = 'block';
+            roundEndAreaEl.style.display = 'none';
+            descriptionAreaEl.style.display = 'none';
+
+            // Show the first clue (index 0)
+            displayHint(0);
+            updateScoreDisplay();
+        }
+
+        function displayHint(index) {
+            const hintText = gameState.currentLocation.hints[index];
+            if (hintText) {
+                const p = document.createElement('p');
+                p.textContent = hintText;
+                p.classList.add('hint-item');
+                hintDisplayAreaEl.appendChild(p);
+                
+                setTimeout(() => {
+                    p.classList.add('visible');
+                }, 10);
+            }
+        }
+
+        function isGuessCorrect(userGuess, correctAnswer) {
+            const cleanedGuess = userGuess.toLowerCase().replace(/[^a-z0-9\s]/g, '');
+            const cleanedAnswer = correctAnswer.toLowerCase().replace(/[^a-z0-9\s]/g, '');
+
+            // 1. Exact Match Check (including partial key phrases)
+            if (cleanedAnswer.includes(cleanedGuess) || cleanedGuess.includes(cleanedAnswer)) {
+                return true;
+            }
+
+            // 2. STRICT Fuzzy Match (Levenshtein Distance Check)
+            const MAX_ALLOWED_ERRORS = 1;
+            const MIN_LENGTH_RATIO = 0.8; 
+
+            const answerWords = cleanedAnswer.split(/\s+/).filter(w => w.length > 2);
+            const guessWords = cleanedGuess.split(/\s+/).filter(w => w.length > 2);
+            
+            for (const ansWord of answerWords) {
+                for (const guesWord of guessWords) {
+                    const distance = getLevenshteinDistance(ansWord, guesWord);
+                    
+                    const isWithinErrorLimit = distance <= MAX_ALLOWED_ERRORS;
+                    const isLengthClose = (guesWord.length / ansWord.length) >= MIN_LENGTH_RATIO && (ansWord.length / guesWord.length) >= MIN_LENGTH_RATIO;
+
+                    if (isWithinErrorLimit && isLengthClose) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function handleGuess() {
+            const userGuess = guessInputEl.value.trim();
+            const correctName = gameState.currentLocation.name;
+
+            guessInputEl.value = ''; 
+
+            if (!userGuess) {
+                messageEl.textContent = "Please enter a guess.";
+                messageEl.className = 'error';
+                return;
+            }
+
+            if (isGuessCorrect(userGuess, correctName)) {
+                endRound(true);
+            } else {
+                messageEl.textContent = "❌ Incorrect guess or spelling error. Remember, the spelling rule is very strict now!";
+                messageEl.className = 'error';
+                
+                if (gameState.hintsUsed === 3) {
+                     endRound(false, "You reached the maximum number of clues (4) and were unable to guess correctly.");
+                }
+            }
+        }
+
+        function handleHint() {
+            if (gameState.hintsUsed < 3) { 
+                gameState.hintsUsed++; 
+                gameState.currentRoundScore -= 15;
+                if (gameState.currentRoundScore < 0) gameState.currentRoundScore = 0;
+                
+                displayHint(gameState.hintsUsed); 
+                updateScoreDisplay();
+
+                messageEl.textContent = `💡 Clue used! -15 points. Score: ${gameState.currentRoundScore}`;
+                messageEl.className = 'success';
+
+                if (gameState.hintsUsed === 3) {
+                    hintButtonEl.disabled = true;
+                    hintButtonEl.textContent = "Max Clues Reached (Guess Now!)";
+                    messageEl.textContent = "This is the last clue! You must guess now to score points.";
+                }
+            }
+        }
+
+        function endRound(isCorrect, forcedMessage = "") {
+            guessButtonEl.disabled = true;
+            hintButtonEl.disabled = true;
+
+            const correctName = gameState.currentLocation.name;
+            const description = gameState.currentLocation.description;
+            const finalRoundScore = isCorrect ? gameState.currentRoundScore : 0;
+
+            if (isCorrect) {
+                gameState.totalScore += finalRoundScore;
+                roundEndMessageEl.innerHTML = `✅ **Correct!** The location was **${correctName}**. You scored **${finalRoundScore}** points this round.`;
+                descriptionAreaEl.style.display = 'none';
+            } else {
+                let message = "";
+                if (forcedMessage) {
+                    message = `⚠️ **Good Try!** ${forcedMessage} The correct location was **${correctName}**. (0 points added)`;
+                } else {
+                    message = `🛑 **Round ended!** The location was **${correctName}**. You did not guess correctly this round. (0 points added)`;
+                }
+                roundEndMessageEl.innerHTML = message;
+                
+                descriptionAreaEl.innerHTML = `**About ${correctName}:** ${description}`;
+                descriptionAreaEl.style.display = 'block';
+            }
+
+            updateScoreDisplay();
+
+            gameAreaEl.style.display = 'none';
+            roundEndAreaEl.style.display = 'block';
+
+            if (gameState.round >= 3) {
+                continueButtonEl.style.display = 'none';
+                // Player has reached the end, hitting "Quit Game" means show final score
+                quitButtonEl.textContent = "See Final Score"; 
+            } else {
+                 continueButtonEl.style.display = 'inline-block';
+                 quitButtonEl.textContent = "Quit Game";
+            }
+        }
+        
+        // Modified endGame function: receives a flag to trigger confetti
+        function endGame(isFinalRound = false) {
+            gameAreaEl.style.display = 'none';
+            roundEndAreaEl.style.display = 'none';
+            gameOverAreaEl.style.display = 'block';
+
+            finalScoreEl.textContent = gameState.totalScore;
+            
+            if (isFinalRound) {
+                gameOverEmojiEl.textContent = "🎉";
+                startConfetti();
+            } else {
+                // If quitting early, use a different emoji and stop confetti
+                gameOverEmojiEl.textContent = "🛑";
+                stopConfetti(); 
+            }
+        }
+
+        function resetGame() {
+            gameState = {
+                totalScore: 0,
+                round: 0,
+                currentRoundScore: 0,
+                hintsUsed: 0,
+                currentLocation: null,
+                availableLocations: [...ALL_LOCATIONS_BANK]
+            };
+            gameOverAreaEl.style.display = 'none';
+            stopConfetti();
+            startRound();
+        }
+
+        // --- Event Listeners ---
+        guessButtonEl.addEventListener('click', handleGuess);
+        hintButtonEl.addEventListener('click', handleHint);
+        guessInputEl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !guessButtonEl.disabled) {
+                handleGuess();
+            }
+        });
+
+        continueButtonEl.addEventListener('click', startRound);
+
+        quitButtonEl.addEventListener('click', () => {
+            if (quitButtonEl.textContent === "Quit Game") {
+                // If quitting early, end the current round, then go to the final score screen (without confetti)
+                endRound(false, `You chose to quit after round ${gameState.round}.`);
+                // Use a slight delay to ensure the round end message is displayed first, then switch to game over screen
+                setTimeout(() => endGame(false), 50); 
+            } else {
+                // If the button says "See Final Score" (i.e., they finished 3 rounds), show game over with confetti
+                endGame(true);
+            }
+        });
+
+        playAgainButtonEl.addEventListener('click', resetGame);
+        
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', startRound);
+        window.addEventListener('resize', resizeCanvas);
+
+    </script>
+</body>
+</html>

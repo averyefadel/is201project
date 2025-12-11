@@ -1,0 +1,90 @@
+body{
+        background-color: beige;
+        color: rgb(89, 37, 41);
+        background-image: url('https://i.pinimg.com/736x/86/32/40/8632404fe1f94a5e2e41725a5c6b4a1d.jpg');
+        background-repeat: repeat-y;
+        background-size: contain;
+        }
+.comma{
+    border: 2px solid black;
+    position: absolute;
+}
+.nav{
+    position: relative;
+    float: left;
+    background-color: rgba(238, 130, 238, 0);
+    z-index: 2;
+    font-size: medium;
+
+}
+h1, h2, h3, h4, h5, h6, p, .nav, ol, ul, li, a{
+    font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+
+h3 {
+    margin-bottom: 1rem;   
+    margin-top: 2rem;      
+}
+
+.header{
+    background-color: rgba(250, 195, 203, 0.681);
+    text-align: center;
+    left: 0px;
+    right: 0px;
+    top: 0px;
+    height: auto;
+    z-index: 1;
+}
+.main{
+    /* background-color: rgb(246, 224, 254); */
+    top: 82px;
+    left: 0px;
+    right: 0px;
+    bottom: auto;
+    padding-left: 50px;
+    padding-right: 50px;
+}
+.footer{
+    position: fixed;
+    text-align: center;
+    font-style:italic;
+    font-size: 35%;
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    height: auto;
+    background-color: rgb(250, 195, 203);
+}
+img{
+    width: 25%;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  padding: 20px 0;
+}
+
+.photo-grid img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.gallery img {
+    width: 100%;
+    height: 200px; /* choose any height you want */
+    object-fit: cover;
+    border-radius: 6px; /* optional, for rounded corners */
+}
+
